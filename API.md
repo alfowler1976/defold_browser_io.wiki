@@ -151,6 +151,24 @@ On failure:
 
 A numeric request ID.
 
+### Example:
+
+```lua
+local function copy_callback(self, result)
+
+	if result.success then
+		pprint("data copied")
+	else
+		pprint("Clipboard copy failed: "..result.error)
+	end
+end
+
+function copy(data)
+	browser_io.copy(data, copy_callback)
+end
+
+```
+
 ---
 
 ## `browser_io.paste(callback)`
@@ -161,6 +179,16 @@ Reads UTF-8 text from the system clipboard.
 
 ```lua
 local request_id = browser_io.paste(callback)
+```
+
+### Parameters
+
+`callback`
+
+: Function called as:
+
+```lua
+callback(self, result)
 ```
 
 ### Successful result
@@ -188,6 +216,23 @@ size = 0
 
 A numeric request ID.
 
+
+### Example:
+
+```lua
+local function paste_callback(self, result)
+
+	if result.success then
+		print("PASTED:", result.data)
+	else
+		pprint("Clipboard paste failed")
+	end
+end
+
+function paste()
+	browser_io.paste(paste_callback)
+end
+```
 ---
 
 ## `browser_io.open_file(options, callback)`
@@ -199,6 +244,14 @@ Opens a browser file picker and reads one selected file into a Lua string.
 ```lua
 browser_io.open_file(nil, callback)
 browser_io.open_file(options, callback)
+```
+
+`callback`
+
+: Function called as:
+
+```lua
+callback(self, result)
 ```
 
 ### Options
@@ -277,6 +330,23 @@ result.cancelled == true
 
 A numeric request ID.
 
+### Example:
+
+```lua
+local function open_callback(self, result)
+
+	if result.success then
+		print("data:", result.data)
+	else
+		pprint("Open failed:", result.error)
+	end
+end
+
+function open_file()
+	browser_io.open_file( {accept = ".ohm", max_size = 16 * 1024}, open_callback)
+end
+```
+
 ---
 
 ## `browser_io.save_file(filename, data, options, callback)`
@@ -306,7 +376,11 @@ browser_io.save_file(filename, data, options, callback)
 
 `callback`
 
-: Completion callback.
+: Function called as:
+
+```lua
+callback(self, result)
+```
 
 ### Options
 
@@ -337,6 +411,25 @@ A successful result means the extension created the `Blob`, triggered the browse
 ### Returns
 
 A numeric request ID.
+
+### Example:
+
+```lua
+local function save_callback(self, result)
+
+	if result.success then
+		print("sucess")
+	else
+		pprint("failed")
+	end
+end
+
+function save_file()
+	local text = "hello world!"
+	
+	browser_io.save_file("hello.txt",text,{mime_type = "text/plain;charset=utf-8"},save_callback)
+end
+```
 
 ---
 
