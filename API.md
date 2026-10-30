@@ -418,7 +418,7 @@ A numeric request ID.
 local function save_callback(self, result)
 
 	if result.success then
-		print("sucess")
+		print("success")
 	else
 		pprint("failed")
 	end
@@ -444,6 +444,14 @@ The listener is installed on the browser `window` in capture mode so that handle
 ```lua
 browser_io.set_drop_listener(nil, callback)
 browser_io.set_drop_listener(options, callback)
+```
+
+`callback`
+
+: Function called as:
+
+```lua
+callback(self, result)
 ```
 
 ### Options
@@ -483,6 +491,25 @@ Calling `set_drop_listener()` again replaces the previous Lua listener.
 `true` when enabled on HTML5.
 
 Returns `false` on unsupported build targets.
+
+### Example:
+
+```lua
+local function drop_callback(self, result)
+
+	if result.success then
+		print("success",result.data)
+	else
+		pprint("failed: "..result.error)
+	end
+end
+
+function drop_listener()
+	browser_io.set_drop_listener({accept = ".ohm",max_size = 16384}, drop_callback)
+end
+```
+
+---
 
 
 ## `browser_io.cancel_drop_listener()`
